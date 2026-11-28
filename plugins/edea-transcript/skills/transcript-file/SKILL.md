@@ -24,7 +24,7 @@ unattended, park on the question.
 ## Step 1 — Find the meeting and read all of it
 
 Resolve which meeting is meant, as `TRANSCRIPT.md` says. Read it with `get_meeting` and
-`get_transcript`, all of it.
+`get_transcript`, all of it: every part, until `next_from_line` is null.
 
 Done when you can state, without guessing: the date and time, the duration, who took part
 (the named voices), and every subject the conversation covered, in order. If part couldn't be
@@ -32,8 +32,8 @@ read, you've said which part.
 
 ## Step 2 — Settle the names
 
-If `get_meeting` lists an unnamed voice, handle it as `TRANSCRIPT.md` says — the review screen
-or a typed name — before drafting. Show a few of that voice's lines to help the person place
+If `get_meeting` lists an unnamed voice, handle it as `TRANSCRIPT.md` says — the meeting's
+page in the web app or a typed name — before drafting. Show a few of that voice's lines to help the person place
 it. Done when every voice has a name or the person has said to leave it unnamed.
 
 ## Step 3 — Ask before writing
@@ -75,9 +75,9 @@ Nothing is merged or reworded, and nothing is cut on your own judgment. The one 
 personal part the person filing asks to leave out — whole lines, or a few words inside one
 line. A marker with its time takes its place and says a personal part was left out, so the gap
 stays visible. A Hebrew transcript uses the Hebrew recipe from
-`confluence-write`, line by line. If Confluence rejects the page as too large, split it into
-consecutive parts by time — `… — Transcript (1 of 3)`, each a child of the notes page — and say
-so.
+`confluence-write`, line by line. Build and publish it as "Publishing a long transcript page" in
+`TRANSCRIPT.md` says. If Confluence rejects the page as too large, split it into consecutive
+parts by time — `… — Transcript (1 of 3)`, each a child of the notes page — and say so.
 
 ## Step 6 — The names pass
 
@@ -92,7 +92,8 @@ page doesn't — an earlier filing stopped half-way — create only what's missi
 `## Related` to the previous meeting's page and anything the conversation pointed at.
 
 Show the notes draft and the transcript page's shape, wait for the yes, create the notes page, then the transcript page. Then call
-`record_filing` with the links of every page created.
+`record_filing` with the notes page's link and the transcript page's (its first part, when it
+was split). Filing again replaces the links.
 
 Done when the pages exist and the meeting is marked filed. Give the titles and URLs.
 

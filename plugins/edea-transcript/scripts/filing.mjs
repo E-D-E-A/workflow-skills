@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // File an EDEA Transcript meeting into the Confluence Brain through the REST API.
 //
-// Why this exists: until the EDEA Transcript connector exists, a meeting is read from the
-// app's storage with wrangler, and its pages are published from here. A full transcript page
-// is 95–255 KB, too big to pass through the Confluence connector. These four commands replace
-// the one-off scripts every filing used to rebuild.
+// Why this exists: a full transcript page is 95–380 KB, too big to pass through the Confluence
+// connector. The meeting is read through the EDEA Transcript connector and written to the two
+// files build-transcript reads (TRANSCRIPT.md, "Publishing a long transcript page"); its pages
+// are published from here. These four commands replace the one-off scripts every filing used to
+// rebuild.
 //
 // Setup, once per person, in the shell profile — the same three variables as
 // edea-confluence's scripts/brain.mjs:
