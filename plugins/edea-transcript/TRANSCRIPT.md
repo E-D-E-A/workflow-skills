@@ -17,42 +17,50 @@ web app's review screen. The web app files nothing; filing happens in Claude, wi
 
 Two connectors, each signed in to once per person:
 
-- **The EDEA Transcript connector** — how the skills read meetings. It isn't shipped in this
-  plugin, because the plugin is public and carries no backend address. An admin adds it for
-  the team in Claude's organization settings, or a developer adds it by its address in
-  Claude Code. The first use opens a sign-in with the staff Google account.
+- **The EDEA Transcript connector** — how the skills read meetings and save names and
+  filings. It isn't shipped in this plugin, because the plugin is public and carries no
+  backend address. Each person adds it once to their own Claude account as a custom
+  connector, by the address in the app's own docs ("Connect your Claude to EDEA Transcript"),
+  and allows it with their staff Google account. Added in claude.ai, it works in Claude Code
+  too.
 - **Atlassian's connector** — how the skills read and write the Brain. It ships with
   `edea-confluence`, and both skills here build on that plugin's rules. If `edea-confluence`
   isn't installed, stop and ask the user to install it (`/plugin install edea-confluence@edea`).
 
-If the EDEA Transcript connector's tools aren't available, say so and stop — unless a developer
-files the meeting by the path in "Until the connector exists" below. Never rebuild a meeting
-from memory or from a pasted fragment.
+If the EDEA Transcript connector's tools aren't available, say so, point the person to the
+app's page "Connect your Claude to EDEA Transcript", and stop. Never rebuild a meeting from
+memory or from a pasted fragment.
 
 ## The connector's tools
 
-| Tool | What it gives |
+| Tool | What it gives or does |
 | --- | --- |
-| `list_meetings` | Recent meetings, with status and date |
-| `get_meeting` | One meeting: its tracks, its voices with their names and where each name came from, a review-screen link for each unnamed voice, and the meeting's own link in the web app |
-| `get_transcript` | Every line, with its speaker and time |
-| `name_voice` | Saves a name a person gave a voice |
+| `list_meetings` | The team's meetings, newest first: id, title, date, length, status, who recorded it, how many voices are unnamed, and its link in the web app |
+| `get_meeting` | One meeting: its voices (each as a key such as `call:speaker_1`) with their names and where each name came from, whose voice profile an unnamed voice sounds like, the summary's state, the pages it was filed to, and its link in the web app |
+| `get_transcript` | Every line, in order: number, start time, voice key, speaker and text, plus the summary. A long meeting comes in parts — see "Read all of it" |
+| `list_team` | The team members a voice can be named after, with their emails |
+| `name_voice` | Saves a name a person gave a voice, for the whole meeting |
+| `move_line` | Gives one line to another voice on the same track |
+| `edit_summary` / `revise_summary` | Replaces the app's summary with given text / has the app rewrite it with requested changes |
+| `rename_meeting` | Changes a meeting's title |
 | `record_filing` | Saves the links of the pages just created and marks the meeting filed |
 
-A meeting's status is one of `recording`, `uploading`, `processing`, `ready`, `filed` or
-`failed`. Only a `ready` or `filed` meeting has a transcript to read.
+A meeting's status is one of `processing`, `ready`, `filed` or `failed`. Only a `ready` or
+`filed` meeting has a transcript to read. Every tool that changes something changes it for the
+whole team, in the person's name: show what will change and wait for a yes first.
 
-## Until the connector exists
+## Publishing a long transcript page
 
-The EDEA Transcript connector isn't built yet. Until it is, a developer files meetings this way:
+A full transcript page is 95–380 KB, often too big to pass through Atlassian's connector in one
+call.
 
-- **Read the meeting with wrangler**, from a checkout of the app's repo: its `transcript.json`
-  (every line with its start time, voice and words) from R2, and the meeting and its voice
-  names from D1. Everything in "Read all of it" and "Names" below still applies.
-- **Publish the pages with `scripts/filing.mjs`** at the root of this plugin, through the
-  Confluence REST API with the person's own API token — the same three variables as
-  `edea-confluence`'s `scripts/brain.mjs`. A full transcript page is 95–380 KB, too big to
-  pass through the Confluence connector.
+- **With a shell (Claude Code)**, use `scripts/filing.mjs` at the root of this plugin, through
+  the Confluence REST API with the person's own API token — the same three variables as
+  `edea-confluence`'s `scripts/brain.mjs`. Write `get_transcript`'s lines, every part, to a
+  `transcript.json` as `{"lines": [{"start": <start_seconds>, "voice": "<voice>", "text":
+  "<text>"}, …]}`, and its `speakers` to a `names.json` as `{"<voice>": "<speaker>", …}`.
+- **Without a shell (claude.ai, the desktop or phone app)**, create the transcript page through
+  Atlassian's connector in consecutive parts by time, as `transcript-file` says.
 
 | Command | What it does |
 | --- | --- |
@@ -63,8 +71,7 @@ The EDEA Transcript connector isn't built yet. Until it is, a developer files me
 
 The usage and the markup are in the script's header. The scripts don't replace the yes: the
 build commands only write local files, and `create-page` and `patch-page` run only after the
-person said yes to exactly what they write. `name_voice` and `record_filing` have no stand-in:
-voices are named on the review screen, and the page links go to the person in chat.
+person said yes to exactly what they write.
 
 ## Finding a meeting
 
@@ -77,10 +84,11 @@ voices are named on the review screen, and the page links go to the person in ch
 
 ## Read all of it
 
-Read the whole transcript, from the first line to the last, before drafting anything. A long
-meeting's transcript can overflow the tool result and be saved to a file instead: **read that
-file in sequential chunks until all of it has been read.** If the tool returns the transcript
-in parts, ask for every part. Work written from a partial read silently drops whatever was in
+Read the whole transcript, from the first line to the last, before drafting anything.
+`get_transcript` returns up to 400 lines at a time: **call it again with `from_line` set to the
+`next_from_line` it gave, until `next_from_line` is null.** A part can still overflow the tool
+result and be saved to a file instead: read that file in sequential chunks until all of it has
+been read. Work written from a partial read silently drops whatever was in
 the unread part, and that is exactly where a changed decision tends to sit.
 
 If the meeting also carries a summary, read it too, but treat the transcript as the ground
@@ -95,11 +103,13 @@ Names here are reliable by design. Each name has a source: the recorder's own mi
 a team member's voice profile, or a person. The system never guesses one. So:
 
 - **The transcript page carries every line's speaker.** That's what it is for.
-- **A voice that is still unnamed** blocks filing until it's handled. Offer two ways: the
-  review screen, through the voice's link from `get_meeting`, where the person can listen to
-  a clip; or a name the person types now, saved with `name_voice`. If nobody knows the voice,
-  it stays `Unnamed voice 1`, `Unnamed voice 2` and so on. Never take a name from what was
-  said in the meeting, even when someone is addressed by name.
+- **A voice that is still unnamed** blocks filing until it's handled. The connector calls it
+  `Voice 1`, `Voice 2` and so on, as the app's meeting page does. Offer two ways: the
+  meeting's page in the web app, through its link from `get_meeting`, where the person can
+  listen to each voice; or a name the person types now, saved with `name_voice` — with the
+  email from `list_team` for a team member, without one for a guest. If nobody knows the
+  voice, it stays `Unnamed voice 1`, `Unnamed voice 2` and so on on the transcript page. Never
+  take a name from what was said in the meeting, even when someone is addressed by name.
 - **The notes page body still names nobody**, by the house rule for Meeting notes. Names
   appear once, in the participants row of the Meeting details table.
 - **Action-item owners come from the person filing**, never from who spoke.

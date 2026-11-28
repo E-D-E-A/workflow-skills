@@ -207,13 +207,13 @@
 /plugin install edea-confluence@edea
 /plugin install edea-transcript@edea</code></pre>
     <ul>
-      <li><strong>The EDEA Transcript connector</strong> is how Claude reads meetings. It isn't in the plugin, because the repo is public. An admin adds it for the whole team in Claude's organization settings; a developer can add it by its address in Claude Code. The first use asks you to sign in with your staff Google account.</li>
+      <li><strong>The EDEA Transcript connector</strong> is how Claude reads meetings and saves names and filings. It isn't in the plugin, because the repo is public. Add it once to your own Claude account: Settings → Connectors → <em>Add custom connector</em>, with the address from the app's docs page "Connect your Claude to EDEA Transcript". Then <em>Connect</em>, and allow it with your staff Google account. It works in Claude Code too.</li>
       <li><strong>Atlassian's connector</strong> comes with <code>edea-confluence</code>. The transcript skills build on its rules, so it must be installed too.</li>
     </ul>
 
     <div class="notice">
-      <p class="notice-head">Not finished: the EDEA Transcript connector</p>
-      <p>It isn't built yet. Until it is, a developer files meetings: Claude reads the meeting from the app's storage, then publishes the pages with the plugin's <code>scripts/filing.mjs</code> and the developer's own Atlassian API token. You still see every page and say yes before anything is written.</p>
+      <p class="notice-head">Long transcripts</p>
+      <p>A full transcript page can be too big for Atlassian's connector. In Claude Code, Claude publishes it with the plugin's <code>scripts/filing.mjs</code> and your own Atlassian API token; in claude.ai it creates the page in parts by time. You still see every page and say yes before anything is written.</p>
     </div>
   </section>
 
@@ -226,7 +226,7 @@
     </div>
 
     <ul>
-      <li><strong>Unnamed voice?</strong> Claude stops and asks. Name it on the review screen, where you can listen to a clip, or type the name in chat. If nobody knows, it stays "Unnamed voice 1".</li>
+      <li><strong>Unnamed voice?</strong> Claude stops and asks. Name it on the meeting's page in the web app, where you can listen to each voice, or type the name in chat. If nobody knows, it stays "Unnamed voice 1".</li>
       <li><strong>The transcript page</strong> shows every line's speaker. That is its job.</li>
       <li><strong>The notes page</strong> lists participants once, in the details table, and phrases the rest as the room: "the team agreed", "one view was…".</li>
       <li><strong>Task owners</strong> come from you at filing time, never from who spoke.</li>
