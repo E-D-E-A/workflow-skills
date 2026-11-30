@@ -18,17 +18,19 @@ web app's review screen. The web app files nothing; filing happens in Claude, wi
 Two connectors, each signed in to once per person:
 
 - **The EDEA Transcript connector** — how the skills read meetings and save names and
-  filings. It isn't shipped in this plugin, because the plugin is public and carries no
-  backend address. Each person adds it once to their own Claude account as a custom
-  connector, by the address in the app's own docs ("Connect your Claude to EDEA Transcript"),
-  and allows it with their staff Google account. Added in claude.ai, it works in Claude Code
-  too.
+  filings. It ships with this plugin, so installing the plugin adds it wherever plugins run.
+  The first use opens a sign-in: the staff Google account, then **Allow**. The address is
+  public on purpose; only a staff account can sign in, and only Claude can connect. In
+  claude.ai in a browser or on the phone, where plugins don't run, each person adds it once
+  as a custom connector, as the app's docs page "Connect your Claude to EDEA Transcript"
+  shows.
 - **Atlassian's connector** — how the skills read and write the Brain. It ships with
   `edea-confluence`, and both skills here build on that plugin's rules. If `edea-confluence`
   isn't installed, stop and ask the user to install it (`/plugin install edea-confluence@edea`).
 
-If the EDEA Transcript connector's tools aren't available, say so, point the person to the
-app's page "Connect your Claude to EDEA Transcript", and stop. Never rebuild a meeting from
+If the EDEA Transcript connector's tools aren't available, say so and stop: in Claude Code,
+ask the person to run `/mcp` and sign in to `edea-transcript`; in claude.ai, point them to the
+app's page "Connect your Claude to EDEA Transcript". Never rebuild a meeting from
 memory or from a pasted fragment.
 
 ## The connector's tools
