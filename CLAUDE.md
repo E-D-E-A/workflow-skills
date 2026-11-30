@@ -282,10 +282,10 @@ Once per person:
 
 Linear, Confluence and Fireflies each prompt for a sign-in the first time they're used. Presentations
 needs a one-time CLI install and Google sign-in per machine instead — the steps live in the
-plugin's `NOTEBOOKLM.md` and in `docs/presentations-guide.html`. Transcript's connector isn't
-shipped, because this repo is public and carries no backend address: each person adds it once
-to their own Claude account as a custom connector, by the address in the app's own docs, and
-signs in with their staff Google account. No credentials live in this repo.
+plugin's `NOTEBOOKLM.md` and in `docs/presentations-guide.html`. Transcript ships its own
+connector too. Its address is public on purpose (Eden, 2026-11-30): only a staff Google account
+can sign in to it, and only Claude can connect. In claude.ai in a browser or on the phone, each
+person adds it once as a custom connector instead. No credentials live in this repo.
 
 Then `/plugin` → Marketplaces → enable auto-update. Without that, people silently drift
 onto different skill versions.

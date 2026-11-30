@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "edea-transcript": {
+      "type": "http",
+      "url": "https://edea-transcript.eden-f06.workers.dev/mcp"
+    }
+  }
+}

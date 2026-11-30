@@ -207,7 +207,7 @@
 /plugin install edea-confluence@edea
 /plugin install edea-transcript@edea</code></pre>
     <ul>
-      <li><strong>The EDEA Transcript connector</strong> is how Claude reads meetings and saves names and filings. It isn't in the plugin, because the repo is public. Add it once to your own Claude account: Settings → Connectors → <em>Add custom connector</em>, with the address from the app's docs page "Connect your Claude to EDEA Transcript". Then <em>Connect</em>, and allow it with your staff Google account. It works in Claude Code too.</li>
+      <li><strong>The EDEA Transcript connector</strong> is how Claude reads meetings and saves names and filings. It comes with <code>edea-transcript</code>: the first use asks you to sign in with your staff Google account and press <em>Allow</em>. In Claude Code, <code>/mcp</code> → <code>edea-transcript</code> signs in. In claude.ai in a browser or on the phone, add it once yourself: Settings → Connectors → <em>Add custom connector</em>, with <code>https://edea-transcript.eden-f06.workers.dev/mcp</code>.</li>
       <li><strong>Atlassian's connector</strong> comes with <code>edea-confluence</code>. The transcript skills build on its rules, so it must be installed too.</li>
     </ul>
 
